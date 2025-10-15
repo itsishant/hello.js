@@ -130,7 +130,49 @@
 			},
 
 			// No form
-			form: false
+			form: false,
+			
+			// Logout URL
+			logout: function(callback) {
+				// First get the CSRF token from cookies
+				const csrfToken = document.cookie
+					.split('; ')
+					.find(row => row.startsWith('csrftoken='))
+					?.split('=')[1];
+
+				if (!csrfToken) {
+					callback();
+					return;
+				}
+
+				// Create a form to submit the logout request
+				const form = document.createElement('form');
+				form.method = 'POST';
+				form.action = 'https://www.instagram.com/accounts/logout/';
+				form.style.display = 'none';
+
+				// Add CSRF token
+				const csrfInput = document.createElement('input');
+				csrfInput.type = 'hidden';
+				csrfInput.name = 'csrfmiddlewaretoken';
+				csrfInput.value = csrfToken;
+				form.appendChild(csrfInput);
+
+				// Add to document and submit
+				document.body.appendChild(form);
+				form.submit();
+
+				// Clean up
+				setTimeout(() => {
+					document.body.removeChild(form);
+					if (typeof callback === 'function') {
+						callback();
+					}
+				}, 100);
+
+				// Return false to prevent default handling
+				return false;
+			}
 		}
 	});
 
